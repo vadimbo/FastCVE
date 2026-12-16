@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from enum import Enum
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, Extra, Field, confloat, constr
@@ -162,6 +162,23 @@ class Node(BaseModel):
     cpeMatch: List[CpeMatch]
 
 
+class SsvcMetric(BaseModel):
+    # Keep provider details intact, including their decision-factor values.
+    source: str
+    ssvcData: Dict[str, Any]
+
+
+class AffectedAssessment(BaseModel):
+    # Preserve the original range semantics; this is not NVD CPE applicability.
+    source: str
+    affectedData: List[Dict[str, Any]]
+
+
+class CveTag(BaseModel):
+    sourceIdentifier: Optional[str] = None
+    tags: Optional[List[str]] = None
+
+
 class Metrics(BaseModel):
     """
     Metric scores for a vulnerability as found on NVD.
@@ -174,6 +191,7 @@ class Metrics(BaseModel):
     cvssMetricV31: Optional[List[CvssV31]] = Field(None, description='CVSS V3.1 score.')
     cvssMetricV30: Optional[List[CvssV30]] = Field(None, description='CVSS V3.0 score.')
     cvssMetricV2: Optional[List[CvssV2]] = Field(None, description='CVSS V2.0 score.')
+    ssvcV203: Optional[List[SsvcMetric]] = Field(None, description='SSVC v2.0.3 assessments.')
     epss: Optional[Epss] = Field(None, description='EPSS details.')
 
 
@@ -183,7 +201,8 @@ class Config(BaseModel):
 
     operator: Optional[Operator] = None
     negate: Optional[bool] = None
-    nodes: List[Node]
+    # Some NVD records contain an empty configuration or omit its nodes.
+    nodes: Optional[List[Node]] = None
 
 class CveItem(BaseModel):
     class Config:
@@ -208,6 +227,8 @@ class CveItem(BaseModel):
     )
     weaknesses: Optional[List[Weakness]] = None
     configurations: Optional[List[Config]] = None
+    affected: Optional[List[AffectedAssessment]] = None
+    cveTags: Optional[List[CveTag]] = None
     vendorComments: Optional[List[VendorComment]] = None
 
 

@@ -225,6 +225,8 @@ def save_cve_data(appctx, data) -> dict:
                 # cve.pop('configurations')
 
             if cve_id in epss_data_fetched and epss_data_fetched[cve_id] is not None:
+                if cve.get('metrics') is None:
+                    cve['metrics'] = {}
                 cve['metrics']['epss'] = {'score': epss_data_fetched[cve_id][0],
                                           'percentile': epss_data_fetched[cve_id][1],
                                           'date': epss_data_fetched[cve_id][2]}
